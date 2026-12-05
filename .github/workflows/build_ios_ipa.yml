@@ -1,0 +1,39 @@
+name: Build RotaZ iOS IPA (Unsigned for 7-day Sideload)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart dependencies
+        run: flutter pub get
+
+      - name: Build iOS Release (No Codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Runner.app into RotaZ-unsigned.ipa
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/Runner.app
+          cd build/ios/ipa
+          zip -r -y RotaZ-unsigned.ipa Payload
+
+      - name: Upload RotaZ-unsigned.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RotaZ-iOS-IPA
+          path: build/ios/ipa/RotaZ-unsigned.ipa
+          retention-days: 14

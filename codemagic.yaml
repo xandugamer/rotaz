@@ -1,0 +1,22 @@
+workflows:
+  rotaz-ios-unsigned:
+    name: RotaZ iOS IPA (7-Day Sideload)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build iOS Release without codesign
+        script: flutter build ios --release --no-codesign
+      - name: Package RotaZ-unsigned.ipa
+        script: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/Runner.app
+          cd build/ios/ipa
+          zip -r -y RotaZ-unsigned.ipa Payload
+    artifacts:
+      - build/ios/ipa/RotaZ-unsigned.ipa
