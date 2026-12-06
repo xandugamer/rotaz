@@ -666,74 +666,77 @@ class _NavigationScreenState extends State<NavigationScreen> {
               ),
             ),
 
-              // 3. Cluster Digital de Velocidade (borda esquerda, estilo painel automotivo)
-              Positioned(
-                left: 12,
-                bottom: _floatingBottomOffset(c.phase),
-                child: SpeedometerWidget(
-                  speedNotifier: c.speedKmhNotifier,
-                  speedLimitKmh: c.speedLimitKmh,
-                ),
-              ),
-
-              // 4. Botão de Recentralizar (aparece SOMENTE quando o usuário arrasta o mapa)
-              if (!c.followUser)
-                Positioned(
-                  right: 12,
-                  bottom: _floatingBottomOffset(c.phase),
-                  child: Material(
-                    color: RotaZTheme.surfaceDark.withValues(alpha: 0.96),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(
-                        color: RotaZTheme.brandVolt,
-                        width: 1.4,
-                      ),
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () {
-                        c.setFollowUser(true);
-                        _onLivePositionUpdated(force: true);
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.my_location_rounded,
-                              size: 16,
-                              color: RotaZTheme.brandVolt,
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              'CENTRALIZAR',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.7,
-                                color: RotaZTheme.brandVolt,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-              // 5. CONSOLE INFERIOR DO COCKPIT
+              // 3. CONSOLE INFERIOR UNIFICADO (Velocímetro + Centralizar sempre acima do deck,
+              // respeitando SafeArea do iPhone/Android sem nunca sobrepor)
               Positioned(
                 left: 12,
                 right: 12,
                 bottom: 10,
                 child: SafeArea(
                   top: false,
-                  child: _buildBottomCockpit(c),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SpeedometerWidget(
+                            speedNotifier: c.speedKmhNotifier,
+                            speedLimitKmh: c.speedLimitKmh,
+                          ),
+                          if (!c.followUser)
+                            Material(
+                              color:
+                                  RotaZTheme.surfaceDark.withValues(alpha: 0.96),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: const BorderSide(
+                                  color: RotaZTheme.brandVolt,
+                                  width: 1.4,
+                                ),
+                              ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () {
+                                  c.setFollowUser(true);
+                                  _onLivePositionUpdated(force: true);
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.my_location_rounded,
+                                        size: 16,
+                                        color: RotaZTheme.brandVolt,
+                                      ),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'CENTRALIZAR',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 0.7,
+                                          color: RotaZTheme.brandVolt,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      _buildBottomCockpit(c),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -741,19 +744,6 @@ class _NavigationScreenState extends State<NavigationScreen> {
         );
       },
     );
-  }
-
-  double _floatingBottomOffset(NavigationPhase phase) {
-    switch (phase) {
-      case NavigationPhase.idle:
-        return 142;
-      case NavigationPhase.routePreview:
-        return 222;
-      case NavigationPhase.navigating:
-        return 112;
-      case NavigationPhase.arrived:
-        return 146;
-    }
   }
 
   List<Polyline> _buildRoutePolylines(NavigationController c) {

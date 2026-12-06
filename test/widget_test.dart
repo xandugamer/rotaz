@@ -275,6 +275,41 @@ void main() {
       expect(topHeaderY, lessThan(80.0));
       expect(bottomDeckY, greaterThan(700.0));
     });
+
+    testWidgets('iPhone SafeArea: speedometer and recenter stay cleanly above bottom deck', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final controller = NavigationController();
+      controller.setFollowUser(false);
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: RotaZTheme.buildTheme(),
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              padding: EdgeInsets.only(top: 47, bottom: 34),
+              textScaler: TextScaler.linear(1.15),
+            ),
+            child: NavigationScreen(controller: controller),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+
+      final speedBottom = tester.getBottomLeft(find.byType(SpeedometerWidget)).dy;
+      final recenterBottom = tester.getBottomLeft(find.text('CENTRALIZAR')).dy;
+      final deckTop = tester.getTopLeft(find.text('Definir destino...')).dy;
+
+      expect(speedBottom, lessThan(deckTop));
+      expect(recenterBottom, lessThan(deckTop));
+    });
   });
 
   group('3D Mode & Male Voice Detection', () {
